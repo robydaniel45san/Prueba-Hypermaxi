@@ -9,207 +9,302 @@
   <script src="/vendor/vue.js"></script>
 </head>
 <body>
+<!-- Íconos SVG reutilizables (sin librerías externas) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-usuarios" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-billete" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-planilla" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+  <symbol id="i-mundo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-papelera" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-izq" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-der" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
 <div id="app" v-cloak>
   <header class="barra">
-    <div>
-      <h1>Gestión de usuarios</h1>
-      <p class="texto-suave subtitulo">Alta, baja, modificación y consulta</p>
+    <div class="contenedor barra-interior">
+      <div class="marca">
+        <span class="logo" aria-hidden="true"><svg><use href="#i-usuarios"/></svg></span>
+        <div>
+          <h1>Usuarios</h1>
+          <p class="suave">Alta, baja, modificación y consulta</p>
+        </div>
+      </div>
+      <button class="btn btn-primario" @click="abrirFormulario()">
+        <svg class="ico"><use href="#i-mas"/></svg> Nuevo usuario
+      </button>
     </div>
-    <button class="btn btn-primario" @click="abrirFormulario()">+ Nuevo usuario</button>
   </header>
 
   <main class="contenedor">
-    <!-- Indicadores -->
+    <!-- Indicadores: 4 datos, sin texto de relleno -->
     <section class="indicadores" aria-label="Resumen">
       <article class="indicador">
-        <span class="etiqueta">Usuarios activos</span>
-        <strong>{{ resumen.activos }}</strong>
-        <small class="texto-suave">{{ resumen.bajas }} dado(s) de baja</small>
+        <span class="indicador-ico azul"><svg><use href="#i-usuarios"/></svg></span>
+        <div>
+          <span class="etiqueta">Activos</span>
+          <strong>{{ resumen.activos }}</strong>
+          <small v-if="resumen.bajas" class="suave">{{ resumen.bajas }} de baja</small>
+        </div>
       </article>
       <article class="indicador">
-        <span class="etiqueta">Sueldo promedio</span>
-        <strong>{{ bs(resumen.sueldo_promedio) }}</strong>
-        <small class="texto-suave">usuarios activos</small>
+        <span class="indicador-ico verde"><svg><use href="#i-billete"/></svg></span>
+        <div>
+          <span class="etiqueta">Sueldo promedio</span>
+          <strong>{{ bs(resumen.sueldo_promedio) }}</strong>
+        </div>
       </article>
       <article class="indicador">
-        <span class="etiqueta">Planilla mensual</span>
-        <strong>{{ bs(resumen.planilla_total) }}</strong>
-        <small class="texto-suave">suma de sueldos vigentes</small>
+        <span class="indicador-ico violeta"><svg><use href="#i-planilla"/></svg></span>
+        <div>
+          <span class="etiqueta">Planilla mensual</span>
+          <strong>{{ bs(resumen.planilla_total) }}</strong>
+        </div>
       </article>
       <article class="indicador">
-        <span class="etiqueta">Nacionalidades</span>
-        <strong>{{ resumen.nacionalidades }}</strong>
-        <small class="texto-suave">distintas entre activos</small>
+        <span class="indicador-ico ambar"><svg><use href="#i-mundo"/></svg></span>
+        <div>
+          <span class="etiqueta">Nacionalidades</span>
+          <strong>{{ resumen.nacionalidades }}</strong>
+        </div>
       </article>
     </section>
 
-    <!-- Búsqueda y filtros -->
-    <div class="herramientas">
-      <input v-model="filtros.q" type="search" placeholder="Buscar por nombre o correo…" aria-label="Buscar">
-      <select v-model="filtros.profesion_id" aria-label="Filtrar por profesión">
-        <option value="">Todas las profesiones</option>
-        <option v-for="p in catalogos.profesiones" :key="p.id" :value="p.id">{{ p.nombre }}</option>
-      </select>
-      <select v-model="filtros.nacionalidad_id" aria-label="Filtrar por nacionalidad">
-        <option value="">Todas las nacionalidades</option>
-        <option v-for="n in catalogos.nacionalidades" :key="n.id" :value="n.id">{{ n.nombre }}</option>
-      </select>
-      <button v-if="hayFiltros" class="btn" @click="limpiarFiltros">Limpiar</button>
-      <span class="texto-suave total">{{ total }} usuario(s)</span>
-    </div>
+    <section class="tarjeta">
+      <!-- Búsqueda y filtros dentro de la misma tarjeta que la tabla -->
+      <div class="herramientas">
+        <label class="buscador">
+          <svg class="ico"><use href="#i-buscar"/></svg>
+          <input v-model="filtros.q" type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar">
+        </label>
+        <select v-model="filtros.profesion_id" aria-label="Filtrar por profesión" :class="{ activo: filtros.profesion_id }">
+          <option value="">Profesión</option>
+          <option v-for="p in catalogos.profesiones" :key="p.id" :value="p.id">{{ p.nombre }}</option>
+        </select>
+        <select v-model="filtros.nacionalidad_id" aria-label="Filtrar por nacionalidad" :class="{ activo: filtros.nacionalidad_id }">
+          <option value="">Nacionalidad</option>
+          <option v-for="n in catalogos.nacionalidades" :key="n.id" :value="n.id">{{ n.nombre }}</option>
+        </select>
+        <button v-if="hayFiltros" class="btn-texto" @click="limpiarFiltros">Limpiar filtros</button>
+        <span class="suave total">{{ total }} {{ total === 1 ? 'usuario' : 'usuarios' }}</span>
+      </div>
 
-    <div class="tarjeta">
-      <table>
-        <thead>
-          <tr>
-            <th>Nombre</th><th>Edad</th><th>Profesión</th><th>Nacionalidad</th>
-            <th>Teléfono</th><th class="num">Sueldo</th><th></th>
-          </tr>
-        </thead>
-        <tbody :class="{ cargando }">
-          <tr v-for="u in usuarios" :key="u.id">
-            <td>
-              <div class="persona">
-                <span class="avatar" aria-hidden="true">{{ iniciales(u) }}</span>
-                <div>
-                  <div class="nombre">{{ u.nombre_completo }}</div>
-                  <div class="texto-suave correo">{{ u.correo }}</div>
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th><th>Profesión</th><th>Nacionalidad</th><th class="num">Edad</th>
+              <th>Teléfono</th><th class="num">Sueldo</th><th class="col-acciones"><span class="oculto">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody :class="{ cargando }">
+            <tr v-for="u in usuarios" :key="u.id" class="fila" @click="abrirFormulario(u)">
+              <td>
+                <div class="persona">
+                  <span class="avatar" :style="colorAvatar(u)" aria-hidden="true">{{ iniciales(u) }}</span>
+                  <div class="persona-texto">
+                    <span class="nombre">{{ u.nombre_completo }}</span>
+                    <span class="suave correo">{{ u.correo }}</span>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td>{{ u.edad }}</td>
-            <td>{{ u.profesion }}</td>
-            <td>{{ u.nacionalidad }}</td>
-            <td>{{ u.telefono || '—' }}</td>
-            <td class="num">{{ bs(u.sueldo) }}</td>
-            <td class="acciones-fila">
-              <button class="btn btn-enlace" @click="abrirFormulario(u)">Editar</button>
-              <button class="btn btn-peligro" @click="pedirBaja(u)">Eliminar</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-if="!cargando && !usuarios.length" class="vacio">No hay usuarios para mostrar.</p>
-    </div>
+              </td>
+              <td>{{ u.profesion }}</td>
+              <td><span class="chip">{{ isoDe(u) }}</span> {{ u.nacionalidad }}</td>
+              <td class="num">{{ u.edad }}</td>
+              <td class="suave">{{ u.telefono || '—' }}</td>
+              <td class="num fuerte">{{ bs(u.sueldo) }}</td>
+              <td class="col-acciones" @click.stop>
+                <button class="btn-icono" title="Editar" :aria-label="'Editar a ' + u.nombre_completo" @click="abrirFormulario(u)">
+                  <svg><use href="#i-lapiz"/></svg>
+                </button>
+                <button class="btn-icono peligro" title="Dar de baja" :aria-label="'Dar de baja a ' + u.nombre_completo" @click="pedirBaja(u)">
+                  <svg><use href="#i-papelera"/></svg>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
 
-    <nav class="paginacion">
-      <button class="btn" :disabled="pagina <= 1" @click="pagina--">Anterior</button>
-      <span class="texto-suave">Página {{ pagina }} de {{ paginas }}</span>
-      <button class="btn" :disabled="pagina >= paginas" @click="pagina++">Siguiente</button>
-    </nav>
+        <div v-if="!cargando && !usuarios.length" class="vacio">
+          <svg><use href="#i-buscar"/></svg>
+          <p><strong>Sin resultados</strong></p>
+          <p class="suave">Prueba con otra búsqueda<template v-if="hayFiltros"> o <button class="btn-texto" @click="limpiarFiltros">limpia los filtros</button></template>.</p>
+        </div>
+      </div>
+
+      <footer class="pie-tabla" v-if="paginas > 1">
+        <span class="suave">Página {{ pagina }} de {{ paginas }}</span>
+        <div class="paginas">
+          <button class="btn-icono" :disabled="pagina <= 1" @click="pagina--" aria-label="Página anterior"><svg><use href="#i-izq"/></svg></button>
+          <button class="btn-icono" :disabled="pagina >= paginas" @click="pagina++" aria-label="Página siguiente"><svg><use href="#i-der"/></svg></button>
+        </div>
+      </footer>
+    </section>
   </main>
 
-  <!-- Alta / modificación -->
-  <dialog ref="dlgForm" @close="form.abierto = false">
-    <form @submit.prevent="guardar" novalidate>
-      <h2>{{ form.id ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+  <!-- Alta / modificación: panel lateral -->
+  <dialog ref="dlgForm" class="panel-lateral" @close="form.abierto = false" @click.self="$refs.dlgForm.close()">
+    <form @submit.prevent="guardar" novalidate class="panel-form">
+      <header class="panel-cabecera">
+        <div class="persona" v-if="form.id">
+          <span class="avatar grande" :style="colorAvatar(form.original)">{{ iniciales(form.original) }}</span>
+          <div class="persona-texto">
+            <h2>{{ form.original.nombre_completo }}</h2>
+            <span class="suave">{{ form.original.profesion }} · {{ form.original.edad }} años</span>
+          </div>
+        </div>
+        <div v-else>
+          <h2>Nuevo usuario</h2>
+          <span class="suave">Los campos con * son obligatorios</span>
+        </div>
+        <button type="button" class="btn-icono" aria-label="Cerrar" @click="$refs.dlgForm.close()"><svg><use href="#i-cerrar"/></svg></button>
+      </header>
 
-      <div v-if="form.id" class="pestanas" role="tablist">
+      <nav v-if="form.id" class="pestanas" role="tablist">
         <button type="button" role="tab" :aria-selected="pestana === 'datos'" @click="pestana = 'datos'">Datos</button>
         <button type="button" role="tab" :aria-selected="pestana === 'sueldos'" @click="pestana = 'sueldos'">
-          Historial de sueldo <span class="contador">{{ sueldos.length }}</span>
+          Sueldos <span class="contador">{{ sueldos.length }}</span>
         </button>
         <button type="button" role="tab" :aria-selected="pestana === 'cambios'" @click="pestana = 'cambios'">
           Cambios <span class="contador">{{ cambios.length }}</span>
         </button>
-      </div>
+      </nav>
 
-      <div v-show="pestana === 'datos'" class="grilla">
-        <label>Nombres *
-          <input v-model="form.datos.nombres" maxlength="60" autocomplete="given-name" :aria-invalid="!!errores.nombres">
-          <small class="error">{{ errores.nombres }}</small>
-        </label>
-        <label>Apellidos *
-          <input v-model="form.datos.apellidos" maxlength="60" autocomplete="family-name" :aria-invalid="!!errores.apellidos">
-          <small class="error">{{ errores.apellidos }}</small>
-        </label>
-        <label>Fecha de nacimiento *
-          <input v-model="form.datos.fecha_nacimiento" type="date" :aria-invalid="!!errores.fecha_nacimiento">
-          <small class="error" v-if="errores.fecha_nacimiento">{{ errores.fecha_nacimiento }}</small>
-          <small class="texto-suave" v-else-if="edadFormulario !== null">{{ edadFormulario }} años</small>
-        </label>
-        <label>Profesión *
-          <select v-model="form.datos.profesion_id" :aria-invalid="!!errores.profesion_id">
-            <option value="">Seleccione…</option>
-            <option v-for="p in catalogos.profesiones" :key="p.id" :value="p.id">{{ p.nombre }}</option>
-          </select>
-          <small class="error">{{ errores.profesion_id }}</small>
-        </label>
-        <label>Nacionalidad *
-          <select v-model="form.datos.nacionalidad_id" :aria-invalid="!!errores.nacionalidad_id">
-            <option value="">Seleccione…</option>
-            <option v-for="n in catalogos.nacionalidades" :key="n.id" :value="n.id">{{ n.nombre }}</option>
-          </select>
-          <small class="error">{{ errores.nacionalidad_id }}</small>
-        </label>
-        <label>Teléfono
-          <input v-model="form.datos.telefono" type="tel" placeholder="+591 70000000" maxlength="20" :aria-invalid="!!errores.telefono">
-          <small class="error">{{ errores.telefono }}</small>
-        </label>
-        <label>Correo *
-          <input v-model="form.datos.correo" type="email" maxlength="150" :aria-invalid="!!errores.correo">
-          <small class="error">{{ errores.correo }}</small>
-        </label>
-        <label>Sueldo (Bs) *
-          <input v-model="form.datos.sueldo" type="number" min="0" step="0.01" :aria-invalid="!!errores.sueldo">
-          <small class="error" v-if="errores.sueldo">{{ errores.sueldo }}</small>
-          <small class="aviso-cambio" v-else-if="cambiaSueldo">Se cerrará el sueldo actual y se abrirá uno nuevo desde hoy</small>
-        </label>
-      </div>
+      <div class="panel-cuerpo">
+        <div v-show="pestana === 'datos'">
+          <fieldset>
+            <legend>Datos personales</legend>
+            <div class="grilla">
+              <label class="campo">Nombres *
+                <input v-model="form.datos.nombres" maxlength="60" autocomplete="given-name" :aria-invalid="!!errores.nombres">
+                <small class="error">{{ errores.nombres }}</small>
+              </label>
+              <label class="campo">Apellidos *
+                <input v-model="form.datos.apellidos" maxlength="60" autocomplete="family-name" :aria-invalid="!!errores.apellidos">
+                <small class="error">{{ errores.apellidos }}</small>
+              </label>
+              <label class="campo">Fecha de nacimiento *
+                <input v-model="form.datos.fecha_nacimiento" type="date" :aria-invalid="!!errores.fecha_nacimiento">
+                <small class="error" v-if="errores.fecha_nacimiento">{{ errores.fecha_nacimiento }}</small>
+                <small class="ayuda" v-else-if="edadFormulario !== null">{{ edadFormulario }} años</small>
+              </label>
+              <label class="campo">Nacionalidad *
+                <select v-model="form.datos.nacionalidad_id" :aria-invalid="!!errores.nacionalidad_id">
+                  <option value="">Seleccione…</option>
+                  <option v-for="n in catalogos.nacionalidades" :key="n.id" :value="n.id">{{ n.nombre }}</option>
+                </select>
+                <small class="error">{{ errores.nacionalidad_id }}</small>
+              </label>
+            </div>
+          </fieldset>
 
-      <div v-if="pestana === 'sueldos'" class="panel">
-        <table>
-          <thead><tr><th>Desde</th><th>Hasta</th><th class="num">Monto</th></tr></thead>
+          <fieldset>
+            <legend>Contacto</legend>
+            <div class="grilla">
+              <label class="campo">Correo *
+                <input v-model="form.datos.correo" type="email" maxlength="150" :aria-invalid="!!errores.correo">
+                <small class="error">{{ errores.correo }}</small>
+              </label>
+              <label class="campo"><span>Teléfono <span class="suave">(opcional)</span></span>
+                <input v-model="form.datos.telefono" type="tel" placeholder="+591 70000000" maxlength="20" :aria-invalid="!!errores.telefono">
+                <small class="error">{{ errores.telefono }}</small>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Laboral</legend>
+            <div class="grilla">
+              <label class="campo">Profesión *
+                <select v-model="form.datos.profesion_id" :aria-invalid="!!errores.profesion_id">
+                  <option value="">Seleccione…</option>
+                  <option v-for="p in catalogos.profesiones" :key="p.id" :value="p.id">{{ p.nombre }}</option>
+                </select>
+                <small class="error">{{ errores.profesion_id }}</small>
+              </label>
+              <label class="campo">Sueldo mensual *
+                <div class="con-prefijo" :class="{ invalido: errores.sueldo }">
+                  <span>Bs</span>
+                  <input v-model="form.datos.sueldo" type="number" min="0" step="0.01" :aria-invalid="!!errores.sueldo">
+                </div>
+                <small class="error" v-if="errores.sueldo">{{ errores.sueldo }}</small>
+              </label>
+            </div>
+            <p v-if="cambiaSueldo" class="nota">
+              El sueldo actual ({{ bs(form.original.sueldo) }}) se cerrará y el nuevo regirá desde hoy. El historial se conserva.
+            </p>
+          </fieldset>
+
+          <p v-if="errores._general" class="error-general" role="alert">{{ errores._general }}</p>
+        </div>
+
+        <table v-if="pestana === 'sueldos'" class="tabla-simple">
+          <thead><tr><th>Periodo</th><th class="num">Monto</th></tr></thead>
           <tbody>
             <tr v-for="s in sueldos" :class="{ vigente: !s.vigente_hasta }">
-              <td>{{ fecha(s.vigente_desde) }}</td>
-              <td>{{ s.vigente_hasta ? fecha(s.vigente_hasta) : 'Vigente' }}</td>
+              <td>
+                {{ fecha(s.vigente_desde) }} – {{ s.vigente_hasta ? fecha(s.vigente_hasta) : 'hoy' }}
+                <span v-if="!s.vigente_hasta" class="chip chip-verde">Vigente</span>
+              </td>
               <td class="num">{{ bs(s.monto) }}</td>
             </tr>
           </tbody>
         </table>
+
+        <ol v-if="pestana === 'cambios'" class="linea-tiempo">
+          <li v-for="(c, i) in cambios" :key="i">
+            <strong>{{ c.titulo }}</strong>
+            <span class="suave meta">{{ fechaHora(c.realizado_en) }} · {{ c.realizado_por }}</span>
+            <ul v-if="c.detalles.length" class="detalles">
+              <li v-for="d in c.detalles">{{ d }}</li>
+            </ul>
+          </li>
+        </ol>
       </div>
 
-      <ol v-if="pestana === 'cambios'" class="panel linea-tiempo">
-        <li v-for="(c, i) in cambios" :key="i">
-          <div class="evento">
-            <strong>{{ c.titulo }}</strong>
-            <span class="texto-suave">{{ fechaHora(c.realizado_en) }} · {{ c.realizado_por }}</span>
-          </div>
-          <ul v-if="c.detalles.length" class="detalles">
-            <li v-for="d in c.detalles">{{ d }}</li>
-          </ul>
-        </li>
-      </ol>
-
-      <p class="error" role="alert">{{ errores._general }}</p>
-
-      <div class="acciones">
+      <footer class="panel-pie">
+        <button type="button" v-if="form.id" class="btn btn-texto-peligro" @click="bajaDesdeFormulario">
+          <svg class="ico"><use href="#i-papelera"/></svg> Dar de baja
+        </button>
+        <span class="espacio"></span>
         <button type="button" class="btn" @click="$refs.dlgForm.close()">Cancelar</button>
         <button type="submit" class="btn btn-primario" :disabled="guardando">
-          {{ guardando ? 'Guardando…' : 'Guardar' }}
+          {{ guardando ? 'Guardando…' : (form.id ? 'Guardar cambios' : 'Crear usuario') }}
         </button>
-      </div>
+      </footer>
     </form>
   </dialog>
 
   <!-- Baja con motivo -->
-  <dialog ref="dlgBaja" class="dialogo-chico">
+  <dialog ref="dlgBaja" class="dialogo-confirmar" @click.self="$refs.dlgBaja.close()">
     <form @submit.prevent="confirmarBaja">
-      <h2>Dar de baja</h2>
-      <p>¿Dar de baja a <strong>{{ baja.usuario?.nombre_completo }}</strong>?
-        El registro y su historial se conservan.</p>
-      <label class="campo">Motivo (opcional)
-        <input v-model="baja.motivo" maxlength="200" placeholder="Ej.: renuncia">
+      <span class="icono-alerta" aria-hidden="true"><svg><use href="#i-alerta"/></svg></span>
+      <h2>¿Dar de baja a {{ baja.usuario?.nombres }}?</h2>
+      <p class="suave">
+        <strong>{{ baja.usuario?.nombre_completo }}</strong> dejará de aparecer en el listado.
+        Su registro, sueldos e historial se conservan, y su correo quedará disponible.
+      </p>
+      <label class="campo"><span>Motivo <span class="suave">(opcional)</span></span>
+        <input v-model="baja.motivo" maxlength="200" placeholder="Ej.: fin de contrato">
       </label>
-      <div class="acciones">
+      <div class="botones">
         <button type="button" class="btn" @click="$refs.dlgBaja.close()">Cancelar</button>
-        <button type="submit" class="btn btn-peligro-solido">Dar de baja</button>
+        <button type="submit" class="btn btn-peligro">Dar de baja</button>
       </div>
     </form>
   </dialog>
 
-  <div v-if="aviso.texto" class="aviso" :class="{ 'error-aviso': aviso.error }" role="status">{{ aviso.texto }}</div>
+  <transition name="aviso">
+    <div v-if="aviso.texto" class="aviso" :class="{ 'aviso-error': aviso.error }" role="status">
+      <svg class="ico"><use :href="aviso.error ? '#i-alerta' : '#i-check'"/></svg>{{ aviso.texto }}
+    </div>
+  </transition>
 </div>
 
 <script src="app.js"></script>

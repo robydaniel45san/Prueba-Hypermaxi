@@ -157,6 +157,12 @@ createApp({
       dlgBaja.value.showModal();
     }
 
+    // Desde el panel de edición: se cierra el panel y se pide la confirmación.
+    function bajaDesdeFormulario() {
+      dlgForm.value.close();
+      pedirBaja(form.original);
+    }
+
     async function confirmarBaja() {
       try {
         await api(`/usuarios/${baja.usuario.id}`, { method: 'DELETE', body: JSON.stringify({ motivo: baja.motivo }) });
@@ -214,7 +220,17 @@ createApp({
       temporizador = setTimeout(() => (aviso.texto = ''), 3500);
     }
 
-    const iniciales = (u) => (u.nombres[0] + u.apellidos[0]).toUpperCase();
+    const iniciales = (u) => (u ? (u.nombres[0] + u.apellidos[0]).toUpperCase() : '');
+
+    // Color de avatar estable por usuario (mismo id -> mismo color), en tonos suaves.
+    const TONOS = [['#dbeafe', '#1e40af'], ['#dcfce7', '#166534'], ['#ede9fe', '#5b21b6'],
+      ['#fef3c7', '#92400e'], ['#fce7f3', '#9d174d'], ['#e0f2fe', '#075985']];
+    const colorAvatar = (u) => {
+      const [fondo, texto] = TONOS[(u?.id ?? 0) % TONOS.length];
+      return { background: fondo, color: texto };
+    };
+
+    const isoDe = (u) => catalogos.nacionalidades.find((n) => n.id === u.nacionalidad_id)?.codigo_iso ?? '';
 
     onMounted(async () => {
       try {
@@ -230,7 +246,8 @@ createApp({
     return {
       usuarios, total, pagina, paginas, cargando, resumen, catalogos, filtros, hayFiltros, limpiarFiltros,
       dlgForm, dlgBaja, form, errores, guardando, pestana, sueldos, cambios, edadFormulario, cambiaSueldo,
-      abrirFormulario, guardar, baja, pedirBaja, confirmarBaja, aviso, bs, fecha, fechaHora, iniciales,
+      abrirFormulario, guardar, baja, pedirBaja, bajaDesdeFormulario, confirmarBaja, aviso,
+      bs, fecha, fechaHora, iniciales, colorAvatar, isoDe,
     };
   },
 }).mount('#app');

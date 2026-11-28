@@ -46,8 +46,8 @@ se instala con npm y la API lo sirve en `/vendor/vue.js`, así la demo no depend
 - **Resumen:** usuarios activos, sueldo promedio, planilla mensual y nacionalidades.
 - **Listar, buscar y filtrar:** orden por apellido, búsqueda por nombre o correo, filtros por profesión y nacionalidad.
 - **Nuevo usuario:** muestra la edad al elegir la fecha; si hay errores, el servidor los indica debajo de cada campo.
-- **Editar:** pestañas *Datos*, *Historial de sueldo* y *Cambios* (auditoría en lenguaje simple). Si cambia el monto, el sueldo anterior se cierra y se abre uno nuevo.
-- **Eliminar:** baja lógica con motivo, en un diálogo de confirmación. El registro se conserva y el correo queda libre.
+- **Editar:** clic en la fila abre un panel lateral con pestañas *Datos* (por secciones), *Sueldos* y *Cambios* (auditoría en lenguaje simple). Si cambia el monto, el sueldo anterior se cierra y se abre uno nuevo.
+- **Eliminar:** ícono de papelera (o *Dar de baja* desde el panel). Baja lógica con motivo y confirmación; el registro se conserva y el correo queda libre.
 
 ### Reglas principales
 
