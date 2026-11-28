@@ -58,4 +58,10 @@ async function escucharBase() {
   }
 }
 
-module.exports = { suscribir, escucharBase, difundir };
+// Al apagar: cierra las conexiones en vivo (el navegador se reconecta solo a la versión nueva).
+function cerrarClientes() {
+  for (const res of clientes) res.end();
+  clientes.clear();
+}
+
+module.exports = { suscribir, escucharBase, difundir, cerrarClientes };
