@@ -56,6 +56,18 @@ El mismo servidor entrega la API y la pantalla (sin CORS). En la pantalla se pue
 | GET | `/api/usuarios/:id/auditoria` | Cambios con el antes y el después |
 | GET | `/api/catalogos/profesiones` · `/api/catalogos/nacionalidades` | Listas para los combos |
 
+## Pruebas automatizadas
+
+```bash
+cd backend
+npm test           # 13 pruebas de integración (Jest + Supertest)
+npm run db:init    # volver a cargar los datos de ejemplo
+```
+
+Las pruebas usan la API real contra la base de `DATABASE_URL`: recrean el esquema `abm` sin datos de ejemplo,
+por eso después se ejecuta `db:init`. Cubren alta, validaciones (400), correo duplicado (409), historial de sueldo,
+baja lógica, auditoría y las reglas que garantiza la propia base.
+
 Capas: `routes` (HTTP) → `validators` (Zod) → `services` (reglas) → `repositories` (SQL) → PostgreSQL.
 
 > Proyecto en construcción: cada paso se sube en un commit separado.
