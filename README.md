@@ -16,4 +16,17 @@ backend/    API REST
 frontend/   Interfaz web
 ```
 
+## Base de datos (Supabase)
+
+1. En Supabase: **Connect → Session pooler** y copiar la cadena de conexión.
+2. Crear `backend/.env` a partir de `backend/.env.example` y pegar la cadena.
+3. Crear las tablas y los datos de ejemplo:
+   ```bash
+   cd backend
+   npm install
+   npm run db:init
+   ```
+
+Las tablas quedan en el esquema `abm` (no expuesto por la API automática de Supabase).
+
 > Proyecto en construcción: cada paso se sube en un commit separado.
