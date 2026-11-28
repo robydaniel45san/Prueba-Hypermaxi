@@ -39,6 +39,7 @@ body {
 h1, h2 { margin: 0; letter-spacing: -.01em; }
 .suave { color: var(--texto-tenue); }
 .fuerte { font-weight: 600; }
+td.salto { display: none; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .ico { width: 16px; height: 16px; }
 svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -189,7 +190,7 @@ dialog { border: none; padding: 0; color: var(--texto); }
 dialog::backdrop { background: rgba(17, 24, 39, .4); backdrop-filter: blur(2px); }
 
 .panel-lateral {
-  inset: 0 0 0 auto; margin: 0; height: 100vh; max-height: 100vh; width: min(560px, 100vw);
+  inset: 0 0 0 auto; margin: 0; max-width: 100vw; height: 100vh; height: 100dvh; max-height: 100vh; width: min(560px, 100vw);
   box-shadow: var(--sombra-alta);
 }
 .panel-lateral[open] { animation: entrar-derecha .22s ease-out; }
@@ -292,13 +293,94 @@ legend { font-size: 12px; font-weight: 650; color: var(--texto-tenue); text-tran
 .aviso-enter-from, .aviso-leave-to { opacity: 0; transform: translate(-50%, 8px); }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 960px) {
-  .indicadores { grid-template-columns: repeat(2, 1fr); }
+.solo-movil { display: none; }
+@media (max-width: 960px) { .solo-movil { display: inline; } }
+
+/* Pantallas táctiles: sin hover, las acciones se ven siempre */
+@media (hover: none) {
+  .fila .btn-icono { opacity: 1; }
 }
-@media (max-width: 600px) {
+
+/* Tablet */
+@media (max-width: 960px) {
+  .indicadores { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .buscador { max-width: none; flex-basis: 100%; }
+  .herramientas select { flex: 1; min-width: 0; }
+}
+
+/* Tablet y móvil: la tabla se convierte en tarjetas (2 columnas en tablet, 1 en móvil) */
+@media (max-width: 960px) {
+  .tabla-scroll { overflow: visible; }
+  table thead { display: none; }
+  table, tbody { display: block; }
+  /* Tarjeta compacta (flex con saltos de línea):
+     nombre y correo / profesión · país · edad / teléfono ....... sueldo */
+  .fila {
+    display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 4px;
+    position: relative; padding: 14px 14px 14px 16px; border-bottom: 1px solid var(--borde-suave);
+  }
+  .fila td { padding: 0; border: none; white-space: nowrap; text-align: left; min-width: 0; }
+  .fila .celda-persona { flex: 0 0 100%; padding-right: 76px; margin-bottom: 6px; }
+  .fila td[data-label="Profesión"], .fila td[data-label="Nacionalidad"], .fila td[data-label="Edad"] {
+    font-size: 13px; color: var(--texto-suave);
+  }
+  .fila td[data-label="Profesión"] { flex: 0 1 auto; max-width: calc(55% - 48px); overflow: hidden; text-overflow: ellipsis; margin-left: 48px; }
+  .fila td[data-label="Nacionalidad"] { flex: 0 1 auto; max-width: 30%; overflow: hidden; text-overflow: ellipsis; }
+  .fila td[data-label="Edad"] { flex: none; }
+  .fila td.salto { display: block; flex: 0 0 100%; height: 0; } /* salto de línea forzado */
+  .fila td[data-label="Nacionalidad"]::before, .fila td[data-label="Edad"]::before {
+    content: "·"; margin: 0 7px; color: var(--texto-tenue);
+  }
+  .fila td[data-label="Teléfono"] { flex: 1 1 auto; font-size: 13px; margin-left: 48px; overflow: hidden; text-overflow: ellipsis; }
+  .fila td[data-label="Sueldo"] { flex: none; text-align: right; font-size: 15px; padding-left: 8px; }
+  .fila .chip { display: none; }
+  .fila .col-acciones { position: absolute; top: 12px; right: 8px; width: auto; padding: 0; }
+  .fila .btn-icono { opacity: 1; }
+  .correo { overflow: hidden; text-overflow: ellipsis; }
+
+}
+@media (min-width: 721px) and (max-width: 960px) {
+  tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fila:nth-child(odd) { border-right: 1px solid var(--borde-suave); }
+}
+
+/* Móvil */
+@media (max-width: 720px) {
   .contenedor { padding: 0 14px; }
-  .indicadores { grid-template-columns: 1fr; }
-  .grilla { grid-template-columns: 1fr; }
-  .buscador { max-width: none; }
-  .barra-interior .btn { padding: 0 12px; }
+  main.contenedor { padding-top: 16px; }
+  .barra-interior { height: 60px; }
+  .marca p { display: none; }
+  .marca h1 { font-size: 17px; }
+  .logo { width: 34px; height: 34px; }
+  .oculto-movil { display: none; }
+
+  .indicadores { gap: 10px; margin-bottom: 14px; }
+  .indicador { padding: 12px; gap: 10px; }
+  .indicador-ico { display: none; }
+  .indicador strong { font-size: 17px; }
+  .indicador .etiqueta { font-size: 12px; }
+
+  .herramientas { padding: 12px; gap: 8px; }
+  .herramientas .total { width: 100%; margin: 2px 0 0; }
+
+  .pie-tabla { padding: 10px 12px; }
+
+  /* Panel de edición a pantalla completa */
+  .panel-lateral { width: 100vw; }
+  .panel-cabecera { padding: 16px 16px 12px; }
+  .pestanas { padding: 0 10px; overflow-x: auto; }
+  .panel-cuerpo { padding: 4px 16px 20px; }
+  .grilla { grid-template-columns: 1fr; gap: 12px; }
+  .panel-pie { padding: 12px 16px; flex-wrap: wrap; }
+  .panel-pie .btn-texto-peligro { order: 3; width: 100%; justify-content: center; }
+  .panel-pie .espacio { display: none; }
+  .panel-pie .btn:not(.btn-texto-peligro) { flex: 1; justify-content: center; }
+
+  .dialogo-confirmar form { padding: 20px; }
+  .botones .btn { flex: 1; justify-content: center; }
+
+  .aviso { left: 14px; right: 14px; transform: none; justify-content: center; }
+  .aviso-enter-from, .aviso-leave-to { transform: translateY(8px); }
+
+  input, select { font-size: 16px; } /* evita el zoom automático de iOS al enfocar */
 }

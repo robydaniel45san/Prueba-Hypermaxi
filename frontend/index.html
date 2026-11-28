@@ -37,7 +37,7 @@
         </div>
       </div>
       <button class="btn btn-primario" @click="abrirFormulario()">
-        <svg class="ico"><use href="#i-mas"/></svg> Nuevo usuario
+        <svg class="ico"><use href="#i-mas"/></svg> Nuevo<span class="oculto-movil">&nbsp;usuario</span>
       </button>
     </div>
   </header>
@@ -105,7 +105,7 @@
           </thead>
           <tbody :class="{ cargando }">
             <tr v-for="u in usuarios" :key="u.id" class="fila" @click="abrirFormulario(u)">
-              <td>
+              <td class="celda-persona">
                 <div class="persona">
                   <span class="avatar" :style="colorAvatar(u)" aria-hidden="true">{{ iniciales(u) }}</span>
                   <div class="persona-texto">
@@ -114,11 +114,12 @@
                   </div>
                 </div>
               </td>
-              <td>{{ u.profesion }}</td>
-              <td><span class="chip">{{ isoDe(u) }}</span> {{ u.nacionalidad }}</td>
-              <td class="num">{{ u.edad }}</td>
-              <td class="suave">{{ u.telefono || '—' }}</td>
-              <td class="num fuerte">{{ bs(u.sueldo) }}</td>
+              <td data-label="Profesión">{{ u.profesion }}</td>
+              <td data-label="Nacionalidad"><span class="chip">{{ isoDe(u) }}</span> {{ u.nacionalidad }}</td>
+              <td class="num" data-label="Edad">{{ u.edad }} <span class="solo-movil">años</span></td>
+              <td class="salto" aria-hidden="true"></td>
+              <td class="suave" data-label="Teléfono">{{ u.telefono || '—' }}</td>
+              <td class="num fuerte" data-label="Sueldo">{{ bs(u.sueldo) }}</td>
               <td class="col-acciones" @click.stop>
                 <button class="btn-icono" title="Editar" :aria-label="'Editar a ' + u.nombre_completo" @click="abrirFormulario(u)">
                   <svg><use href="#i-lapiz"/></svg>
