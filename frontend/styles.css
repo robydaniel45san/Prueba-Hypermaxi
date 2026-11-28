@@ -1,0 +1,105 @@
+/* Paleta (ver docs/DECISIONES.md):
+   60% neutros (fondo y tarjetas), 30% texto gris pizarra, 10% azul de accion.
+   Rojo solo para acciones destructivas y errores; verde solo para confirmaciones.
+   Todos los pares texto/fondo cumplen contraste WCAG AA (>= 4.5:1). */
+:root {
+  --fondo: #f5f7fa;
+  --superficie: #ffffff;
+  --borde: #e2e8f0;
+  --texto: #1e293b;
+  --texto-suave: #556274;
+  --primario: #2563eb;
+  --primario-hover: #1d4ed8;
+  --peligro: #dc2626;
+  --exito: #15803d;
+  --radio: 8px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 15px;
+}
+
+.barra {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 32px; background: var(--superficie); border-bottom: 1px solid var(--borde);
+}
+.barra h1 { font-size: 20px; margin: 0; font-weight: 600; }
+
+.contenedor { max-width: 1280px; margin: 24px auto; padding: 0 24px; }
+
+.herramientas { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.herramientas input { flex: 1; max-width: 420px; }
+
+.tarjeta {
+  background: var(--superficie); border: 1px solid var(--borde);
+  border-radius: var(--radio); overflow-x: auto;
+}
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px 12px; text-align: left; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); font-weight: 600; }
+tbody tr:hover { background: #f8fafc; }
+tbody tr:last-child td { border-bottom: none; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.acciones-fila { text-align: right; }
+
+.texto-suave { color: var(--texto-suave); font-size: 14px; }
+.vacio { padding: 32px; text-align: center; color: var(--texto-suave); margin: 0; }
+
+input, select {
+  width: 100%; padding: 9px 12px; font: inherit; color: var(--texto);
+  border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie);
+}
+input:focus, select:focus, .btn:focus-visible {
+  outline: 2px solid var(--primario); outline-offset: 1px; border-color: var(--primario);
+}
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--peligro); }
+
+.btn {
+  padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer;
+  border: 1px solid var(--borde); border-radius: var(--radio);
+  background: var(--superficie); color: var(--texto);
+}
+.btn:hover { background: #f1f5f9; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn-primario { background: var(--primario); border-color: var(--primario); color: #fff; }
+.btn-primario:hover { background: var(--primario-hover); }
+.btn-enlace { border: none; background: none; color: var(--primario); padding: 4px 6px; }
+.btn-peligro { border: none; background: none; color: var(--peligro); padding: 4px 6px; }
+
+.paginacion { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 16px; }
+
+dialog {
+  border: none; border-radius: 12px; padding: 0; width: min(640px, 94vw);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, .25);
+}
+dialog::backdrop { background: rgba(15, 23, 42, .45); }
+form { padding: 24px; }
+form h2 { margin: 0 0 20px; font-size: 18px; }
+.grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.grilla label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; }
+.completo { grid-column: 1 / -1; }
+.error { color: var(--peligro); font-size: 12px; min-height: 0; margin: 0; }
+.acciones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+.aviso {
+  position: fixed; bottom: 24px; right: 24px; padding: 12px 18px;
+  border-radius: var(--radio); color: #fff; background: var(--exito); font-size: 14px;
+}
+.aviso.error-aviso { background: var(--peligro); }
+
+.historial { margin-top: 20px; border-top: 1px solid var(--borde); padding-top: 14px; }
+.historial h3 { font-size: 14px; margin: 0 0 8px; }
+.historial th, .historial td { padding: 6px 8px; font-size: 13px; }
+.historial tr.vigente td { font-weight: 600; }
+
+@media (max-width: 640px) {
+  .grilla { grid-template-columns: 1fr; }
+  .barra { padding: 14px 16px; }
+}

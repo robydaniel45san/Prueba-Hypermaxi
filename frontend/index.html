@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ABM de usuarios</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Gestión de usuarios</h1>
+    <button id="btn-nuevo" class="btn btn-primario">+ Nuevo usuario</button>
+  </header>
+
+  <main class="contenedor">
+    <div class="herramientas">
+      <input id="buscar" type="search" placeholder="Buscar por nombre o correo…" aria-label="Buscar">
+      <span id="total" class="texto-suave"></span>
+    </div>
+
+    <div class="tarjeta">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th><th>Edad</th><th>Profesión</th><th>Nacionalidad</th>
+            <th>Teléfono</th><th>Correo</th><th class="num">Sueldo</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+      <p id="vacio" class="vacio" hidden>No hay usuarios para mostrar.</p>
+    </div>
+
+    <nav class="paginacion">
+      <button id="anterior" class="btn">Anterior</button>
+      <span id="pagina" class="texto-suave"></span>
+      <button id="siguiente" class="btn">Siguiente</button>
+    </nav>
+  </main>
+
+  <dialog id="modal">
+    <form id="formulario" novalidate>
+      <h2 id="titulo-form">Nuevo usuario</h2>
+      <input type="hidden" name="id">
+
+      <div class="grilla">
+        <label>Nombres *
+          <input name="nombres" required maxlength="60" autocomplete="given-name">
+          <small class="error" data-error="nombres"></small>
+        </label>
+        <label>Apellidos *
+          <input name="apellidos" required maxlength="60" autocomplete="family-name">
+          <small class="error" data-error="apellidos"></small>
+        </label>
+        <label>Fecha de nacimiento *
+          <input name="fecha_nacimiento" type="date" required>
+          <small class="error" data-error="fecha_nacimiento"></small>
+        </label>
+        <label>Profesión *
+          <select name="profesion_id" required></select>
+          <small class="error" data-error="profesion_id"></small>
+        </label>
+        <label>Nacionalidad *
+          <select name="nacionalidad_id" required></select>
+          <small class="error" data-error="nacionalidad_id"></small>
+        </label>
+        <label>Teléfono
+          <input name="telefono" type="tel" placeholder="+591 70000000" maxlength="20">
+          <small class="error" data-error="telefono"></small>
+        </label>
+        <label>Correo *
+          <input name="correo" type="email" required maxlength="150">
+          <small class="error" data-error="correo"></small>
+        </label>
+        <label>Sueldo (Bs) *
+          <input name="sueldo" type="number" min="0" step="0.01" required>
+          <small class="error" data-error="sueldo"></small>
+        </label>
+      </div>
+
+      <section id="historial" class="historial" hidden>
+        <h3>Historial de sueldo</h3>
+        <table>
+          <thead><tr><th>Desde</th><th>Hasta</th><th class="num">Monto</th></tr></thead>
+          <tbody id="historial-filas"></tbody>
+        </table>
+      </section>
+
+      <p id="error-general" class="error" role="alert"></p>
+
+      <div class="acciones">
+        <button type="button" id="btn-cancelar" class="btn">Cancelar</button>
+        <button type="submit" class="btn btn-primario">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="aviso" class="aviso" role="status" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

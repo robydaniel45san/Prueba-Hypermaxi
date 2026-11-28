@@ -29,12 +29,21 @@ frontend/   Interfaz web
 
 Las tablas quedan en el esquema `abm` (no expuesto por la API automática de Supabase).
 
-## Levantar la API
+## Usar la aplicación
 
 ```bash
 cd backend
-npm run dev        # http://localhost:3000
+npm run dev        # abrir http://localhost:3000
 ```
+
+El mismo servidor entrega la API y la pantalla (sin CORS). En la pantalla se puede:
+
+- **Listar y buscar** usuarios por nombre o correo (orden por apellido, con edad calculada).
+- **Nuevo usuario**: los errores llegan del servidor, campo por campo.
+- **Editar**: muestra el historial de sueldo; si cambia el monto, se cierra el anterior y se abre uno nuevo.
+- **Eliminar**: baja lógica con motivo; el correo queda libre para un nuevo alta.
+
+### Endpoints de la API
 
 | Método | Ruta | Qué hace |
 |---|---|---|
