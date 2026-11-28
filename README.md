@@ -102,13 +102,26 @@ El schema está en [`backend/sql/`](backend/sql), en migraciones numeradas que `
 
 ```bash
 cd backend
-npm test          # 15 pruebas de integración
+npm test          # 16 pruebas de integración
 npm run db:init   # volver a cargar los datos de ejemplo
 ```
 
 Las pruebas usan la API real contra la base de `DATABASE_URL` y recrean el esquema sin datos de ejemplo, por eso después se ejecuta `db:init`.
 
 ---
+
+## Despliegue (VPS con nginx)
+
+```bash
+git clone https://github.com/robydaniel45san/Prueba-Hypermaxi.git && cd Prueba-Hypermaxi/backend
+npm ci --omit=dev
+cp .env.example .env     # DATABASE_URL, PORT=3010, HOST=127.0.0.1, DEMO_PASSWORD=...
+pm2 start ../deploy/ecosystem.config.js && pm2 save
+```
+
+nginx redirige el subdominio a `127.0.0.1:3010` ([`deploy/nginx-abm.conf`](deploy/nginx-abm.conf)) y Certbot agrega HTTPS.
+Con `DEMO_PASSWORD` definida, el navegador pide usuario y contraseña antes de mostrar la app.
+Para actualizar: `git pull && pm2 restart abm`.
 
 ## Planificación
 

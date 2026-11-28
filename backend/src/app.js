@@ -4,9 +4,12 @@ const express = require('express');
 const usuariosRoutes = require('./routes/usuarios.routes');
 const catalogosRoutes = require('./routes/catalogos.routes');
 const manejarErrores = require('./middlewares/errores');
+const controlarAcceso = require('./middlewares/acceso');
 
 const app = express();
 
+app.disable('x-powered-by');
+app.use(controlarAcceso); // primero: protege la pantalla y la API si DEMO_PASSWORD está definida
 app.use(express.json({ limit: '20kb' }));
 
 // El mismo servidor entrega el frontend: un solo origen, sin CORS.

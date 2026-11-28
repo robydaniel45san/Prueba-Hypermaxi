@@ -124,6 +124,18 @@ describe('ABM de usuarios', () => {
     expect(otra.body.total).toBe(0);
   });
 
+  test('CP-16 Con DEMO_PASSWORD la app pide credenciales (salud queda libre)', async () => {
+    process.env.DEMO_PASSWORD = 'clave-de-prueba';
+    try {
+      expect((await request(app).get('/api/usuarios')).status).toBe(401);
+      expect((await request(app).get('/api/usuarios').auth('demo', 'otra')).status).toBe(401);
+      expect((await request(app).get('/api/usuarios').auth('demo', 'clave-de-prueba')).status).toBe(200);
+      expect((await request(app).get('/api/salud')).status).toBe(200);
+    } finally {
+      delete process.env.DEMO_PASSWORD;
+    }
+  });
+
   test('CP-13 Catálogos disponibles para el formulario', async () => {
     const n = await request(app).get('/api/catalogos/nacionalidades');
     const p = await request(app).get('/api/catalogos/profesiones');
