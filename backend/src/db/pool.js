@@ -21,6 +21,11 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: configuracionSsl(),
   max: Number(process.env.DATABASE_POOL_MAX || 10),
+  // Por defecto pg cierra las conexiones tras 10 s sin uso, y reabrir una con SSL hacia
+  // Supabase cuesta ~1 s: la primera búsqueda tras una pausa parecía "no buscar".
+  // Se mantienen abiertas (con keepAlive para que la red no las corte).
+  idleTimeoutMillis: 0,
+  keepAlive: true,
 });
 
 // Ejecuta fn dentro de una transacción. Si algo falla, se revierte todo.

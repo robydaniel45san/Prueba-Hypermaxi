@@ -136,6 +136,26 @@ describe('ABM de usuarios', () => {
     }
   });
 
+  test('CP-17 Tiempo real: la base avisa (NOTIFY) cada cambio', async () => {
+    const { Client } = require('pg');
+    const { configuracionSsl } = require('../src/db/pool');
+    const oyente = new Client({ connectionString: process.env.DATABASE_URL, ssl: configuracionSsl() });
+    await oyente.connect();
+    try {
+      await oyente.query('LISTEN abm_cambios');
+      const aviso = new Promise((resolver) => oyente.on('notification', (m) => resolver(JSON.parse(m.payload))));
+      const res = await request(app).post('/api/usuarios').send({ ...valido, correo: 'tiempo.real@test.com' });
+      expect(await aviso).toMatchObject({ tabla: 'usuario', accion: 'INSERT', usuario_id: res.body.id });
+    } finally {
+      await oyente.end();
+    }
+  });
+
+  test('CP-18 La búsqueda ignora tildes y mayúsculas', async () => {
+    const res = await request(app).get('/api/usuarios?q=' + encodeURIComponent('PRUEBA LOPEZ'));
+    expect(res.body.datos.map((u) => u.apellidos)).toContain('Prueba López');
+  });
+
   test('CP-13 Catálogos disponibles para el formulario', async () => {
     const n = await request(app).get('/api/catalogos/nacionalidades');
     const p = await request(app).get('/api/catalogos/profesiones');

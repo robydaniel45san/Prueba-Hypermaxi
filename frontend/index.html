@@ -32,7 +32,7 @@
       <div class="marca">
         <span class="logo" aria-hidden="true"><svg><use href="#i-usuarios"/></svg></span>
         <div>
-          <h1>Usuarios</h1>
+          <h1>Usuarios <span class="en-vivo" :class="{ activo: enVivo }" :title="enVivo ? 'Los cambios se ven al instante' : 'Reconectando…'">{{ enVivo ? 'En vivo' : 'Sin conexión' }}</span></h1>
           <p class="suave">Alta, baja, modificación y consulta</p>
         </div>
       </div>
@@ -81,7 +81,7 @@
       <div class="herramientas">
         <label class="buscador">
           <svg class="ico"><use href="#i-buscar"/></svg>
-          <input v-model="filtros.q" type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar">
+          <input :value="filtros.q" @input="escribirBusqueda" type="search" placeholder="Buscar por nombre, correo, profesión o país" aria-label="Buscar">
         </label>
         <select v-model="filtros.profesion_id" aria-label="Filtrar por profesión" :class="{ activo: filtros.profesion_id }">
           <option value="">Profesión</option>
@@ -92,7 +92,7 @@
           <option v-for="n in catalogos.nacionalidades" :key="n.id" :value="n.id">{{ n.nombre }}</option>
         </select>
         <button v-if="hayFiltros" class="btn-texto" @click="limpiarFiltros">Limpiar filtros</button>
-        <span class="suave total">{{ total }} {{ total === 1 ? 'usuario' : 'usuarios' }}</span>
+        <span class="suave total" aria-live="polite">{{ cargando ? 'Buscando…' : total + (total === 1 ? ' usuario' : ' usuarios') }}</span>
       </div>
 
       <div class="tabla-scroll">
@@ -104,7 +104,7 @@
             </tr>
           </thead>
           <tbody :class="{ cargando }">
-            <tr v-for="u in usuarios" :key="u.id" class="fila" @click="abrirFormulario(u)">
+            <tr v-for="u in usuarios" :key="u.id" class="fila" :class="{ resaltada: resaltados.has(u.id) }" @click="abrirFormulario(u)">
               <td class="celda-persona">
                 <div class="persona">
                   <span class="avatar" :style="colorAvatar(u)" aria-hidden="true">{{ iniciales(u) }}</span>

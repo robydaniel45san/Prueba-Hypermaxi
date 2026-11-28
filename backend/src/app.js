@@ -5,6 +5,7 @@ const usuariosRoutes = require('./routes/usuarios.routes');
 const catalogosRoutes = require('./routes/catalogos.routes');
 const manejarErrores = require('./middlewares/errores');
 const controlarAcceso = require('./middlewares/acceso');
+const { suscribir } = require('./realtime');
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get('/vendor/vue.js', (_req, res) =>
 app.use((req, _res, next) => { req.autor = 'api'; next(); });
 
 app.get('/api/salud', (_req, res) => res.json({ ok: true }));
+app.get('/api/eventos', suscribir); // tiempo real (Server-Sent Events)
 app.use('/api/usuarios', usuariosRoutes);
 app.use('/api/catalogos', catalogosRoutes);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));

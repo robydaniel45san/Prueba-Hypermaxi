@@ -9,13 +9,22 @@ const COLUMNAS = `id, nombres, apellidos, nombre_completo, fecha_nacimiento, eda
   sueldo, moneda, sueldo_desde, creado_en, actualizado_en`;
 
 // ---------- Lecturas ----------
+// Búsqueda sin distinguir mayúsculas ni tildes ("suarez" encuentra "Suárez").
+// Se usa translate() en lugar de la extensión unaccent para no depender de extensiones.
+// Incluye mayúsculas acentuadas: con collation "C" (Supabase) lower() solo convierte ASCII.
+const SIN_TILDES = (expr) =>
+  `lower(translate(${expr}, 'áéíóúüñàèìòùÁÉÍÓÚÜÑÀÈÌÒÙ', 'aeiouunaeiouAEIOUUNAEIOU'))`;
+const TEXTO_BUSCABLE = SIN_TILDES(
+  "nombre_completo || ' ' || correo || ' ' || profesion || ' ' || nacionalidad || ' ' || coalesce(telefono, '')");
+
 async function listar({ q, profesionId, nacionalidadId, limite, offset }) {
-  const filtro = q ? `%${q}%` : null;
+  // Los comodines % y _ que escriba el usuario se buscan como texto literal.
+  const filtro = q ? `%${q.replace(/[\\%_]/g, '\\$&')}%` : null;
   const { rows } = await pool.query(
     `SELECT ${COLUMNAS}, count(*) OVER() AS total
        FROM abm.v_usuario
       WHERE activo
-        AND ($1::text IS NULL OR nombre_completo ILIKE $1 OR correo ILIKE $1)
+        AND ($1::text IS NULL OR ${TEXTO_BUSCABLE} LIKE ${SIN_TILDES('$1')})
         AND ($4::int IS NULL OR profesion_id = $4)
         AND ($5::int IS NULL OR nacionalidad_id = $5)
       ORDER BY apellidos, nombres

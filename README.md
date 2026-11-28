@@ -10,8 +10,9 @@ Alta, baja, modificación y consulta de usuarios con: **nombre, fecha de nacimie
 - **Historial de sueldo:** un cambio de monto no sobrescribe el anterior.
 - **Baja lógica con motivo:** el registro se conserva y el correo queda libre.
 - **Auditoría automática** de cada cambio (trigger en la base).
-- Búsqueda, filtros, indicadores y diseño **responsive** (escritorio, tablet y móvil).
-- **16 pruebas de integración** contra PostgreSQL real.
+- **Tiempo real:** cualquier cambio (de otra pantalla o directo en la base) se ve al instante en todas las pantallas abiertas.
+- Búsqueda sin tildes por nombre, correo, profesión, país o teléfono; filtros, indicadores y diseño **responsive**.
+- **18 pruebas de integración** contra PostgreSQL real.
 
 | Capa | Tecnología |
 |---|---|
@@ -77,6 +78,7 @@ se instala con npm y la API lo sirve en `/vendor/vue.js`, así la demo no depend
 |---|---|---|
 | GET | `/api/usuarios?q=&profesion_id=&nacionalidad_id=&pagina=&porPagina=` | Listado con búsqueda, filtros y paginación |
 | GET | `/api/usuarios/resumen` | Indicadores (activos, bajas, sueldo promedio, planilla) |
+| GET | `/api/eventos` | Tiempo real (Server-Sent Events): avisa cada cambio en la base |
 | GET | `/api/usuarios/:id` | Detalle |
 | POST | `/api/usuarios` | Alta → 201 · 400 datos inválidos · 409 correo en uso |
 | PUT | `/api/usuarios/:id` | Modificación → 200 · 404 si no existe |
@@ -84,6 +86,8 @@ se instala con npm y la API lo sirve en `/vendor/vue.js`, así la demo no depend
 | GET | `/api/usuarios/:id/sueldos` | Historial de sueldos |
 | GET | `/api/usuarios/:id/auditoria` | Cambios registrados |
 | GET | `/api/catalogos/profesiones` · `/api/catalogos/nacionalidades` | Listas para el formulario |
+
+**Tiempo real:** un trigger emite `NOTIFY` en cada cambio; la API lo escucha con `LISTEN` y lo reenvía a los navegadores por SSE, que refrescan la lista y resaltan la fila.
 
 Cada alta pasa por las capas `routes` → `validators` → `services` → `repositories` → PostgreSQL:
 
@@ -105,6 +109,7 @@ El schema está en [`backend/sql/`](backend/sql), en migraciones numeradas que `
 | `003` | Historial de sueldos (`NUMERIC`, un solo vigente) |
 | `004` | Auditoría por trigger |
 | `005` | Vista `v_usuario` (edad y sueldo vigente) |
+| `006` | Aviso `NOTIFY abm_cambios` por cada cambio auditado (tiempo real) |
 | `900` / `910` | Datos de catálogos / usuarios de ejemplo |
 
 ---
@@ -113,7 +118,7 @@ El schema está en [`backend/sql/`](backend/sql), en migraciones numeradas que `
 
 ```bash
 cd backend
-npm test          # 16 pruebas de integración
+npm test          # 18 pruebas de integración
 npm run db:init   # volver a cargar los datos de ejemplo
 ```
 

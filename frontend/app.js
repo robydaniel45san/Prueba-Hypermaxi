@@ -67,18 +67,27 @@ createApp({
       !!form.id && form.datos.sueldo !== '' && Number(form.datos.sueldo) !== Number(form.original?.sueldo));
 
     // ---------- Carga de datos ----------
-    async function cargarUsuarios() {
-      cargando.value = true;
+    // Cada pedido lleva un número: si llega una respuesta vieja (el usuario siguió escribiendo),
+    // se descarta para que no pise el resultado de la búsqueda más reciente.
+    let ultimoPedido = 0;
+    async function cargarUsuarios({ silencioso = false } = {}) {
+      const pedido = ++ultimoPedido;
+      if (!silencioso) cargando.value = true;
       const params = new URLSearchParams({ pagina: pagina.value, porPagina: POR_PAGINA });
-      for (const [clave, valor] of Object.entries(filtros)) if (valor !== '') params.set(clave, String(valor).trim());
+      for (const [clave, valor] of Object.entries(filtros)) {
+        const texto = String(valor).trim();
+        if (texto !== '') params.set(clave, texto);
+      }
       try {
         const r = await api(`/usuarios?${params}`);
+        if (pedido !== ultimoPedido) return;
         usuarios.value = r.datos;
         total.value = r.total;
+        if (pagina.value > 1 && !r.datos.length) pagina.value--; // la página quedó vacía tras una baja
       } catch (e) {
-        avisar(e.message, true);
+        if (pedido === ultimoPedido) avisar(e.message, true);
       } finally {
-        cargando.value = false;
+        if (pedido === ultimoPedido) cargando.value = false;
       }
     }
 
@@ -86,14 +95,45 @@ createApp({
       resumen.value = await api('/usuarios/resumen');
     }
 
-    const refrescar = () => Promise.all([cargarUsuarios(), cargarResumen()]);
+    const refrescar = (opciones) => Promise.all([cargarUsuarios(opciones), cargarResumen()]);
 
     // Búsqueda con espera (debounce): no se llama a la API en cada tecla.
+    // Se usa @input en lugar de v-model: v-model no actualiza mientras un teclado móvil
+    // o con acentos está "componiendo" la palabra, y el buscador parecía no responder.
     let espera;
+    function escribirBusqueda(evento) {
+      filtros.q = evento.target.value;
+    }
     watch(() => filtros.q, () => {
       clearTimeout(espera);
-      espera = setTimeout(() => { pagina.value = 1; cargarUsuarios(); }, 300);
+      espera = setTimeout(() => { pagina.value = 1; cargarUsuarios(); }, 250);
     });
+
+    // ---------- Tiempo real ----------
+    // La API mantiene abierta /api/eventos y avisa cada cambio en la base (venga de donde venga).
+    const enVivo = ref(false);
+    const resaltados = ref(new Set());
+    let refresco;
+    function conectarEnVivo() {
+      const fuente = new EventSource('/api/eventos');
+      fuente.addEventListener('conectado', () => { enVivo.value = true; });
+      fuente.addEventListener('cambio', (e) => {
+        const cambio = JSON.parse(e.data);
+        // Varios avisos seguidos (usuario + sueldo) se agrupan en un solo refresco.
+        clearTimeout(refresco);
+        refresco = setTimeout(async () => {
+          await refrescar({ silencioso: true });
+          if (cambio.usuario_id) {
+            resaltados.value = new Set([cambio.usuario_id]);
+            setTimeout(() => (resaltados.value = new Set()), 2000);
+          }
+          // Si el panel muestra a ese usuario, se actualizan sus pestañas de historial
+          // (los campos del formulario no se tocan para no borrar lo que se está escribiendo).
+          if (form.abierto && form.id === cambio.usuario_id) cargarHistorial(form.id);
+        }, 200);
+      });
+      fuente.onerror = () => { enVivo.value = false; }; // EventSource reintenta solo
+    }
     watch(() => [filtros.profesion_id, filtros.nacionalidad_id], () => { pagina.value = 1; cargarUsuarios(); });
     watch(pagina, cargarUsuarios);
 
@@ -113,11 +153,16 @@ createApp({
       if (u) form.datos.sueldo = Number(u.sueldo);
       form.abierto = true;
       dlgForm.value.showModal();
-      if (u) {
-        const [s, a] = await Promise.all([api(`/usuarios/${u.id}/sueldos`), api(`/usuarios/${u.id}/auditoria`)]);
+      if (u) await cargarHistorial(u.id);
+    }
+
+    async function cargarHistorial(id) {
+      try {
+        const [s, a] = await Promise.all([api(`/usuarios/${id}/sueldos`), api(`/usuarios/${id}/auditoria`)]);
+        if (form.id !== id) return; // el panel ya muestra a otro usuario
         sueldos.value = s;
         auditoria.value = a;
-      }
+      } catch { /* si el usuario fue dado de baja en otra pantalla, se conserva lo último cargado */ }
     }
 
     async function guardar() {
@@ -238,6 +283,7 @@ createApp({
         catalogos.nacionalidades = n;
         catalogos.profesiones = p;
         await refrescar();
+        conectarEnVivo();
       } catch (e) {
         avisar(e.message, true);
       }
@@ -247,6 +293,7 @@ createApp({
       usuarios, total, pagina, paginas, cargando, resumen, catalogos, filtros, hayFiltros, limpiarFiltros,
       dlgForm, dlgBaja, form, errores, guardando, pestana, sueldos, cambios, edadFormulario, cambiaSueldo,
       abrirFormulario, guardar, baja, pedirBaja, bajaDesdeFormulario, confirmarBaja, aviso,
+      escribirBusqueda, enVivo, resaltados,
       bs, fecha, fechaHora, iniciales, colorAvatar, isoDe,
     };
   },
