@@ -18,7 +18,7 @@ frontend/   Interfaz web
 
 ## Base de datos (Supabase)
 
-1. En Supabase: **Connect → Session pooler** y copiar la cadena de conexión.
+1. En Supabase: **Connect → Direct connection** y copiar la cadena de conexión.
 2. Crear `backend/.env` a partir de `backend/.env.example` y pegar la cadena.
 3. Crear las tablas y los datos de ejemplo:
    ```bash
@@ -28,5 +28,25 @@ frontend/   Interfaz web
    ```
 
 Las tablas quedan en el esquema `abm` (no expuesto por la API automática de Supabase).
+
+## Levantar la API
+
+```bash
+cd backend
+npm run dev        # http://localhost:3000
+```
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/api/usuarios?q=&pagina=&porPagina=` | Listado (orden por apellido, búsqueda por nombre o correo) |
+| GET | `/api/usuarios/:id` | Detalle de un usuario |
+| POST | `/api/usuarios` | Alta (201) · 400 si hay errores · 409 si el correo ya existe |
+| PUT | `/api/usuarios/:id` | Modificación; si cambia el sueldo se guarda en el historial |
+| DELETE | `/api/usuarios/:id` | Baja lógica con `{ "motivo": "..." }` (204) |
+| GET | `/api/usuarios/:id/sueldos` | Historial de sueldos |
+| GET | `/api/usuarios/:id/auditoria` | Cambios con el antes y el después |
+| GET | `/api/catalogos/profesiones` · `/api/catalogos/nacionalidades` | Listas para los combos |
+
+Capas: `routes` (HTTP) → `validators` (Zod) → `services` (reglas) → `repositories` (SQL) → PostgreSQL.
 
 > Proyecto en construcción: cada paso se sube en un commit separado.

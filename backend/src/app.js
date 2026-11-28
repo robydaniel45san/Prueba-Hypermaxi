@@ -1,0 +1,26 @@
+// Ensambla la aplicación: middlewares -> rutas -> manejo de errores.
+const path = require('path');
+const express = require('express');
+const usuariosRoutes = require('./routes/usuarios.routes');
+const catalogosRoutes = require('./routes/catalogos.routes');
+const manejarErrores = require('./middlewares/errores');
+
+const app = express();
+
+app.use(express.json({ limit: '20kb' }));
+
+// El mismo servidor entrega el frontend: un solo origen, sin CORS.
+app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
+
+// Autor de los cambios para la auditoría. Sin login (fuera de alcance),
+// todos los cambios quedan como "api". Con autenticación sería el usuario del token.
+app.use((req, _res, next) => { req.autor = 'api'; next(); });
+
+app.get('/api/salud', (_req, res) => res.json({ ok: true }));
+app.use('/api/usuarios', usuariosRoutes);
+app.use('/api/catalogos', catalogosRoutes);
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
+
+app.use(manejarErrores);
+
+module.exports = app;
