@@ -1,6 +1,17 @@
-# ABM de usuarios · Prueba Hypermaxi
+# ABM de usuarios · Prueba Full Stack Developer
 
 Alta, baja, modificación y consulta de usuarios con: **nombre, fecha de nacimiento, profesión, nacionalidad, teléfono, correo y sueldo**. Los datos se guardan en PostgreSQL (Supabase).
+
+**Demo en línea:** https://abm.corporacionpandasdev.tech *(usuario y contraseña de acceso enviados por correo)*
+
+**En resumen**
+
+- ABM completo con validación en el servidor, campo por campo.
+- **Historial de sueldo:** un cambio de monto no sobrescribe el anterior.
+- **Baja lógica con motivo:** el registro se conserva y el correo queda libre.
+- **Auditoría automática** de cada cambio (trigger en la base).
+- Búsqueda, filtros, indicadores y diseño **responsive** (escritorio, tablet y móvil).
+- **16 pruebas de integración** contra PostgreSQL real.
 
 | Capa | Tecnología |
 |---|---|
