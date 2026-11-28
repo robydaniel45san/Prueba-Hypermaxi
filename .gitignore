@@ -1,0 +1,12 @@
+# Dependencias
+node_modules/
+
+# Secretos (cadenas de conexión de Supabase)
+.env
+*.crt
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+coverage/
