@@ -11,6 +11,11 @@ router.get('/', async (req, res) => {
   res.json(await servicio.listar(filtros));
 });
 
+// Va antes de "/:id" para que "resumen" no se interprete como un id.
+router.get('/resumen', async (_req, res) => {
+  res.json(await servicio.resumen());
+});
+
 router.get('/:id', async (req, res) => {
   const id = idSchema.parse(req.params.id);
   res.json(await servicio.obtener(id));

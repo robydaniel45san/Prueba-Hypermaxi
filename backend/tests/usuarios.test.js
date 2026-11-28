@@ -110,6 +110,20 @@ describe('ABM de usuarios', () => {
     ).rejects.toMatchObject({ code: '23505' });
   });
 
+  test('CP-14 Resumen cuenta activos y bajas, con sueldos exactos', async () => {
+    const res = await request(app).get('/api/usuarios/resumen');
+    expect(res.status).toBe(200);
+    // Activo: el alta de CP-11 (sueldo 5000.50). Baja: el usuario de CP-09.
+    expect(res.body).toMatchObject({ activos: 1, bajas: 1, sueldo_promedio: '5000.50', planilla_total: '5000.50' });
+  });
+
+  test('CP-15 Listado filtra por profesión y nacionalidad', async () => {
+    const coincide = await request(app).get('/api/usuarios?profesion_id=1&nacionalidad_id=2');
+    expect(coincide.body.total).toBe(1);
+    const otra = await request(app).get('/api/usuarios?profesion_id=2');
+    expect(otra.body.total).toBe(0);
+  });
+
   test('CP-13 Catálogos disponibles para el formulario', async () => {
     const n = await request(app).get('/api/catalogos/nacionalidades');
     const p = await request(app).get('/api/catalogos/profesiones');

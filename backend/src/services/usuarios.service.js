@@ -29,9 +29,16 @@ async function conTraduccion(promesa) {
   }
 }
 
-async function listar({ q, pagina, porPagina }) {
-  const { datos, total } = await repo.listar({ q, limite: porPagina, offset: (pagina - 1) * porPagina });
+async function listar({ q, profesion_id, nacionalidad_id, pagina, porPagina }) {
+  const { datos, total } = await repo.listar({
+    q, profesionId: profesion_id ?? null, nacionalidadId: nacionalidad_id ?? null,
+    limite: porPagina, offset: (pagina - 1) * porPagina,
+  });
   return { datos, total, pagina, porPagina };
+}
+
+function resumen() {
+  return repo.resumen();
 }
 
 async function obtener(id) {
@@ -68,4 +75,4 @@ async function auditoria(id) {
   return eventos;
 }
 
-module.exports = { listar, obtener, crear, actualizar, eliminar, historialSueldos, auditoria, AppError };
+module.exports = { listar, resumen, obtener, crear, actualizar, eliminar, historialSueldos, auditoria, AppError };

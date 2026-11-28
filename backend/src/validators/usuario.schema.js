@@ -50,6 +50,8 @@ const bajaSchema = z.object({
 
 const listadoSchema = z.object({
   q: z.string().trim().max(100).optional().transform((v) => v || null),
+  profesion_id: z.coerce.number().int().positive().optional().catch(undefined),
+  nacionalidad_id: z.coerce.number().int().positive().optional().catch(undefined),
   pagina: z.coerce.number().int().min(1).default(1),
   porPagina: z.coerce.number().int().min(1).max(50).default(10),
 });

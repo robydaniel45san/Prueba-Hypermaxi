@@ -9,19 +9,34 @@ const COLUMNAS = `id, nombres, apellidos, nombre_completo, fecha_nacimiento, eda
   sueldo, moneda, sueldo_desde, creado_en, actualizado_en`;
 
 // ---------- Lecturas ----------
-async function listar({ q, limite, offset }) {
+async function listar({ q, profesionId, nacionalidadId, limite, offset }) {
   const filtro = q ? `%${q}%` : null;
   const { rows } = await pool.query(
     `SELECT ${COLUMNAS}, count(*) OVER() AS total
        FROM abm.v_usuario
       WHERE activo
         AND ($1::text IS NULL OR nombre_completo ILIKE $1 OR correo ILIKE $1)
+        AND ($4::int IS NULL OR profesion_id = $4)
+        AND ($5::int IS NULL OR nacionalidad_id = $5)
       ORDER BY apellidos, nombres
       LIMIT $2 OFFSET $3`,
-    [filtro, limite, offset]
+    [filtro, limite, offset, profesionId, nacionalidadId]
   );
   const total = rows.length ? Number(rows[0].total) : 0;
   return { datos: rows.map(({ total, ...u }) => u), total };
+}
+
+// Indicadores para las tarjetas del encabezado. Sueldos como texto (NUMERIC exacto).
+async function resumen() {
+  const { rows } = await pool.query(
+    `SELECT count(*) FILTER (WHERE activo)::int                          AS activos,
+            count(*) FILTER (WHERE NOT activo)::int                      AS bajas,
+            COALESCE(round(avg(sueldo) FILTER (WHERE activo), 2), 0)::text AS sueldo_promedio,
+            COALESCE(sum(sueldo) FILTER (WHERE activo), 0)::text         AS planilla_total,
+            count(DISTINCT nacionalidad_id) FILTER (WHERE activo)::int   AS nacionalidades
+       FROM abm.v_usuario`
+  );
+  return rows[0];
 }
 
 async function buscarPorId(id, db = pool) {
@@ -136,6 +151,6 @@ function darDeBaja(id, motivo, autor) {
 }
 
 module.exports = {
-  listar, buscarPorId, existeCorreo, historialSueldos, auditoria,
+  listar, resumen, buscarPorId, existeCorreo, historialSueldos, auditoria,
   crear, actualizar, darDeBaja,
 };
