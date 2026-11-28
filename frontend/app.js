@@ -26,14 +26,22 @@ function calcularEdad(iso) {
 }
 
 // ---------- Acceso a la API ----------
+const SIN_CONEXION = 'No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo en unos segundos.';
+
 async function api(ruta, opciones = {}) {
-  const resp = await fetch('/api' + ruta, { headers: { 'Content-Type': 'application/json' }, ...opciones });
+  let resp;
+  try {
+    resp = await fetch('/api' + ruta, { headers: { 'Content-Type': 'application/json' }, ...opciones });
+  } catch {
+    throw Object.assign(new Error(SIN_CONEXION), { detalles: [] }); // sin red o servidor caído
+  }
   if (resp.status === 204) return null;
   const cuerpo = await resp.json().catch(() => ({}));
   if (!resp.ok) {
-    const error = new Error(cuerpo.error || 'Error inesperado');
-    error.detalles = cuerpo.detalles || [];
-    throw error;
+    // 502/503/504 vienen de nginx (la API no respondió) y no traen el JSON de la API.
+    const mensaje = cuerpo.error
+      || (resp.status >= 502 ? SIN_CONEXION : `Error inesperado (código ${resp.status}). Intenta de nuevo.`);
+    throw Object.assign(new Error(mensaje), { detalles: cuerpo.detalles || [] });
   }
   return cuerpo;
 }

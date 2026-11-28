@@ -137,7 +137,7 @@ pm2 start ../deploy/ecosystem.config.js && pm2 save
 
 nginx redirige el subdominio a `127.0.0.1:3010` ([`deploy/nginx-abm.conf`](deploy/nginx-abm.conf)) y Certbot agrega HTTPS.
 Con `DEMO_PASSWORD` definida, el navegador pide usuario y contraseña antes de mostrar la app.
-Para actualizar: `git pull && pm2 restart abm`.
+Para actualizar sin cortar el servicio: `git pull && pm2 reload abm`.
 
 ## Planificación
 
