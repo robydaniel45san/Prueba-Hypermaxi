@@ -4,10 +4,13 @@ Alta, baja, modificación y consulta de usuarios con: **nombre, fecha de nacimie
 
 | Capa | Tecnología |
 |---|---|
-| Frontend | HTML + CSS + JavaScript (sin framework) |
+| Frontend | HTML + CSS + **Vue 3** (sin compilación, servido desde npm) |
 | API | Node.js + Express 5 + Zod |
 | Base de datos | PostgreSQL en Supabase, SQL parametrizado (sin ORM) |
 | Pruebas | Jest + Supertest contra la base real |
+
+**¿Por qué Vue 3?** Pantalla reactiva y declarativa (la vista se actualiza sola con el estado) sin paso de compilación:
+se instala con npm y la API lo sirve en `/vendor/vue.js`, así la demo no depende de un CDN.
 
 ![Arquitectura](docs/diagramas/diagrama-contenedores.png)
 
@@ -24,7 +27,7 @@ Alta, baja, modificación y consulta de usuarios con: **nombre, fecha de nacimie
    ```
    Si la contraseña tiene `@`, escribirla como `%40`.
 
-2. **Instalar y crear la base** (tablas, catálogos y 3 usuarios de ejemplo):
+2. **Instalar y crear la base** (tablas, catálogos y 12 usuarios de ejemplo):
    ```bash
    npm install
    npm run db:init
@@ -40,10 +43,11 @@ Alta, baja, modificación y consulta de usuarios con: **nombre, fecha de nacimie
 
 ## Uso
 
-- **Listar y buscar:** orden por apellido, búsqueda por nombre o correo, edad calculada y sueldo en Bs.
-- **Nuevo usuario:** si hay errores, el servidor los indica debajo de cada campo.
-- **Editar:** muestra el historial de sueldo. Si cambia el monto, el anterior se cierra y se abre uno nuevo.
-- **Eliminar:** es una baja lógica con motivo. El registro se conserva y el correo queda libre.
+- **Resumen:** usuarios activos, sueldo promedio, planilla mensual y nacionalidades.
+- **Listar, buscar y filtrar:** orden por apellido, búsqueda por nombre o correo, filtros por profesión y nacionalidad.
+- **Nuevo usuario:** muestra la edad al elegir la fecha; si hay errores, el servidor los indica debajo de cada campo.
+- **Editar:** pestañas *Datos*, *Historial de sueldo* y *Cambios* (auditoría en lenguaje simple). Si cambia el monto, el sueldo anterior se cierra y se abre uno nuevo.
+- **Eliminar:** baja lógica con motivo, en un diálogo de confirmación. El registro se conserva y el correo queda libre.
 
 ### Reglas principales
 
@@ -60,7 +64,8 @@ Alta, baja, modificación y consulta de usuarios con: **nombre, fecha de nacimie
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | `/api/usuarios?q=&pagina=&porPagina=` | Listado con búsqueda y paginación |
+| GET | `/api/usuarios?q=&profesion_id=&nacionalidad_id=&pagina=&porPagina=` | Listado con búsqueda, filtros y paginación |
+| GET | `/api/usuarios/resumen` | Indicadores (activos, bajas, sueldo promedio, planilla) |
 | GET | `/api/usuarios/:id` | Detalle |
 | POST | `/api/usuarios` | Alta → 201 · 400 datos inválidos · 409 correo en uso |
 | PUT | `/api/usuarios/:id` | Modificación → 200 · 404 si no existe |
@@ -97,7 +102,7 @@ El schema está en [`backend/sql/`](backend/sql), en migraciones numeradas que `
 
 ```bash
 cd backend
-npm test          # 13 pruebas de integración
+npm test          # 15 pruebas de integración
 npm run db:init   # volver a cargar los datos de ejemplo
 ```
 
@@ -117,6 +122,6 @@ backend/
   scripts/db.js   crea la base desde sql/
   src/            API: routes, validators, services, repositories, db
   tests/          pruebas de integración
-frontend/         index.html, styles.css, app.js
+frontend/         index.html, styles.css, app.js (Vue 3)
 docs/diagramas/   arquitectura, secuencia, modelo de datos y cronograma
 ```

@@ -1,5 +1,5 @@
-/* Paleta (ver docs/DECISIONES.md):
-   60% neutros (fondo y tarjetas), 30% texto gris pizarra, 10% azul de accion.
+/* Paleta: regla 60-30-10.
+   60% neutros (fondo y tarjetas), 30% texto gris pizarra, 10% azul de acción.
    Rojo solo para acciones destructivas y errores; verde solo para confirmaciones.
    Todos los pares texto/fondo cumplen contraste WCAG AA (>= 4.5:1). */
 :root {
@@ -102,4 +102,71 @@ form h2 { margin: 0 0 20px; font-size: 18px; }
 @media (max-width: 640px) {
   .grilla { grid-template-columns: 1fr; }
   .barra { padding: 14px 16px; }
+}
+
+/* ---------- Vue ---------- */
+[v-cloak] { display: none; }
+
+.subtitulo { margin: 2px 0 0; }
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.indicador {
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 4px;
+}
+.indicador .etiqueta { font-size: 13px; color: var(--texto-suave); font-weight: 500; }
+.indicador strong { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* Filtros */
+.herramientas { flex-wrap: wrap; }
+.herramientas select { width: auto; min-width: 190px; }
+.herramientas .total { margin-left: auto; }
+
+/* Listado */
+.persona { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-size: 13px; font-weight: 600;
+  background: #dbeafe; color: #1e40af;
+}
+.nombre { font-weight: 500; }
+.correo { font-size: 13px; }
+tbody.cargando { opacity: .55; transition: opacity .15s; }
+
+/* Pestañas del formulario */
+.pestanas { display: flex; gap: 4px; border-bottom: 1px solid var(--borde); margin: -6px 0 18px; }
+.pestanas button {
+  font: inherit; font-size: 14px; padding: 8px 12px; background: none; border: none; cursor: pointer;
+  color: var(--texto-suave); border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.pestanas button[aria-selected="true"] { color: var(--primario); border-bottom-color: var(--primario); font-weight: 600; }
+.contador { font-size: 11px; background: #eef2f7; color: var(--texto-suave); padding: 1px 7px; border-radius: 10px; margin-left: 4px; }
+.panel { min-height: 120px; max-height: 360px; overflow-y: auto; }
+.panel tr.vigente td { font-weight: 600; }
+.panel th, .panel td { padding: 8px 10px; font-size: 14px; }
+
+/* Línea de tiempo de cambios */
+.linea-tiempo { list-style: none; margin: 0; padding: 0 0 0 4px; }
+.linea-tiempo > li { position: relative; padding: 0 0 14px 20px; border-left: 2px solid var(--borde); }
+.linea-tiempo > li::before {
+  content: ""; position: absolute; left: -6px; top: 4px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--primario);
+}
+.linea-tiempo > li:last-child { border-left-color: transparent; }
+.evento { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.evento .texto-suave { font-size: 12px; }
+.detalles { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--texto-suave); }
+
+.aviso-cambio { font-size: 12px; color: var(--primario-hover); }
+
+/* Diálogo de baja */
+.dialogo-chico { width: min(440px, 94vw); }
+.dialogo-chico p { margin: 0 0 14px; line-height: 1.5; }
+.campo { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; }
+.btn-peligro-solido { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+.btn-peligro-solido:hover { background: #b91c1c; }
+
+@media (max-width: 900px) {
+  .indicadores { grid-template-columns: repeat(2, 1fr); }
 }
